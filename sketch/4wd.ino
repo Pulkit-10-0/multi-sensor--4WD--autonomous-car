@@ -6,14 +6,11 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 
-// ====== WiFi Credentials ======
-const char* ssid     = "Raze 2.4G";
-const char* password = "123Wolfy123";
 
-// Web server runs on port 80
+const char* ssid     = "xxxxxx";
+const char* password = "xxxxxxx";
 WebServer server(80);
 
-// ===== Pin Mapping =====
 #define TRIG_PIN 5
 #define ECHO_PIN 18
 #define IN1 26
@@ -28,16 +25,16 @@ WebServer server(80);
 #define SDA_PIN 21
 #define SCL_PIN 22
 
-// ===== Sensors =====
+
 long duration;
 float distance;
 DHT dht(DHT_PIN, DHT11);
 Adafruit_MPU6050 mpu;
 
-// ===== Global flag for Autonomous Mode =====
+
 bool autonomousMode = false;
 
-// ===== Distance Function (20 cm cap) =====
+
 float getDistance() {
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
@@ -53,7 +50,6 @@ float getDistance() {
   return distance;
 }
 
-// ===== Motor Functions =====
 void forward() {
   digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
   digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
@@ -75,7 +71,6 @@ void stopCar() {
   digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
 }
 
-// ===== JSON Data Endpoint =====
 void handleData() {
   float dist = getDistance();
   int irVal = digitalRead(IR_PIN);
@@ -102,7 +97,6 @@ void handleData() {
   server.send(200, "application/json", json);
 }
 
-// ===== Web Page =====
 void handleRoot() {
   String html = "<!DOCTYPE html><html><head><meta charset='UTF-8'>";
   html += "<title>System Dashboard</title>";
@@ -127,7 +121,6 @@ void handleRoot() {
 
   html += "<h1>System Dashboard</h1>";
 
-  // ====== Sensor Data ======
   html += "<div class='dashboard'>";
   html += "<div class='card'><span class='label'>Ultrasonic:</span> <span class='value' id='distance'>--</span></div>";
   html += "<div class='card'><span class='label'>IR Obstacle:</span> <span class='value' id='ir'>--</span></div>";
@@ -139,7 +132,6 @@ void handleRoot() {
   html += "<div class='card'><span class='label'>Gyro Rotation:</span> <span class='value' id='gyro'>--</span></div>";
   html += "</div>";
 
-  // ====== Controls ======
   html += "<h2 style='text-align:center;'>Controls</h2>";
   html += "<div class='controls'>";
   html += "<a href='/forward'><button class='forward'>Forward</button></a> ";
@@ -149,14 +141,12 @@ void handleRoot() {
   html += "<a href='/stop'><button class='stop'>Stop</button></a>";
   html += "</div>";
 
-  // ====== Autonomous Toggle ======
   html += "<div class='controls'>";
   html += "<p class='status' id='autonomous'>--</p>";
   html += "<a href='/enableAuto'><button class='toggle'>Enable Autonomous</button></a>";
   html += "<a href='/disableAuto'><button class='toggle'>Disable Autonomous</button></a>";
   html += "</div>";
 
-  // ====== JavaScript for Live Updates ======
   html += "<script>";
   html += "function updateData(){fetch('/data').then(r=>r.json()).then(d=>{";
   html += "document.getElementById('distance').innerText=d.distance+' cm';";
@@ -178,7 +168,6 @@ void handleRoot() {
   server.send(200, "text/html", html);
 }
 
-// ===== Control Handlers =====
 void handleForward() { forward(); server.sendHeader("Location", "/"); server.send(303); }
 void handleBackward() { backward(); server.sendHeader("Location", "/"); server.send(303); }
 void handleLeft() { left(); server.sendHeader("Location", "/"); server.send(303); }
@@ -190,18 +179,16 @@ void handleDisableAuto() { autonomousMode = false; server.sendHeader("Location",
 void setup() {
   Serial.begin(115200);
 
-  // Motor pins
+
   pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
   pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
 
-  // Sensor pins
   pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT);
   pinMode(IR_PIN, INPUT); pinMode(PIR_PIN, INPUT);
   pinMode(FLAME_PIN, INPUT);
 
   stopCar();
 
-  // Init sensors
   dht.begin();
   Wire.begin(SDA_PIN, SCL_PIN);
   if (!mpu.begin()) {
@@ -209,7 +196,7 @@ void setup() {
     while (1) delay(10);
   }
 
-  // WiFi
+
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
@@ -219,10 +206,8 @@ void setup() {
   Serial.print("ESP32 IP: ");
   Serial.println(WiFi.localIP());
 
-  // OTA
   ArduinoOTA.begin();
 
-  // Web server routes
   server.on("/", handleRoot);
   server.on("/data", handleData);
   server.on("/forward", handleForward);
